@@ -1,0 +1,19 @@
+# Jenkins local que despliega cicdtraining en Cloud Run.
+#   docker compose -f jenkins/docker-compose.yml up -d --build
+#   Jenkins: http://localhost:8081   (job "cicdtraining-cd" ya creado)
+# Requiere haber hecho "gcloud auth login" en el equipo: la sesión se monta solo lectura.
+name: cicdtraining-jenkins
+services:
+  jenkins:
+    build: .
+    container_name: jenkins-cicdtraining
+    user: root   # necesario para usar el socket de Docker del host
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${HOME}/.config/gcloud:/gcloud-host:ro
+
+volumes:
+  jenkins_home:
